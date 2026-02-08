@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card card-custom p-4">
+  <h3 class="highlight">Dashboard</h3>
+  <p class="small-muted">Overview of latest data, vitals, and quick actions.</p>
+
+  <div class="row mt-3">
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h6>Latest Vitals</h6>
+        <p class="small-muted">Add your latest measurement below.</p>
+        <!-- Simple input form for quick vitals -->
+        <form class="row g-2">
+          <div class="col-6"><input class="form-control" placeholder="BP systolic" /></div>
+          <div class="col-6"><input class="form-control" placeholder="BP diastolic" /></div>
+          <div class="col-6"><input class="form-control" placeholder="Heart Rate" /></div>
+          <div class="col-6"><input class="form-control" placeholder="Weight (kg)" /></div>
+          <div class="col-12"><button class="btn btn-primary-custom mt-2">Save</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h6>Appointments</h6>
+        <p class="small-muted">No upcoming appointments — add one.</p>
+        <a class="btn btn-outline-custom btn-sm">Add appointment</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

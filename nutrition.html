@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card card-custom p-4">
+  <h3 class="highlight">Personalized Pregnancy Nutrition Planner</h3>
+  <p class="small-muted">Enter your height & weight. The planner will create a trimester-wise, portion-adjusted meal plan for Vegetarian / Non-Veg / Vegan and for Underweight / Normal / Overweight categories.</p>
+
+  <!-- Personalization form -->
+  <div class="row g-3 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small-muted">Height (cm)</label>
+      <input id="height" class="form-control" type="number" min="100" max="230" placeholder="e.g., 160">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small-muted">Weight (kg)</label>
+      <input id="weight" class="form-control" type="number" min="30" max="200" placeholder="e.g., 60">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small-muted">Diet preference</label>
+      <select id="dietPref" class="form-select">
+        <option value="vegetarian">Vegetarian</option>
+        <option value="nonveg">Non-Vegetarian</option>
+        <option value="vegan">Vegan</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button class="btn btn-primary-custom w-100" id="calcBtn">Create My Plan</button>
+    </div>
+  </div>
+
+  <!-- Results summary -->
+  <div id="personalResult" class="mt-4" style="display:none;">
+    <div class="card p-3">
+      <h5>Personal Summary</h5>
+      <p><strong>BMI:</strong> <span id="bmiVal"></span> — <span id="bmiCat"></span></p>
+
+      <div class="row">
+        <div class="col-md-6">
+          <p><strong>Estimated daily calories (baseline):</strong> <span id="baselineCal"></span> kcal</p>
+          <ul>
+            <li><strong>1st trimester:</strong> baseline (no extra)</li>
+            <li><strong>2nd trimester:</strong> <span id="cal2"></span> kcal/day</li>
+            <li><strong>3rd trimester:</strong> <span id="cal3"></span> kcal/day</li>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <p><strong>Suggested daily macros (approx):</strong></p>
+          <ul>
+            <li>Protein: <span id="protVal"></span> g/day</li>
+            <li>Fiber: 25–35 g/day</li>
+            <li>Calcium: ~1000 mg/day</li>
+            <li>Iron: ~27 mg/day</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="small-muted">Portions below are adjusted for your BMI category. Underweight = larger portions; Overweight = controlled portions.</p>
+      <div class="mt-2">
+        <button class="btn btn-outline-custom" onclick="copyPlan()">Copy Plan</button>
+        <button class="btn btn-outline-custom" onclick="printPlan()">Print</button>
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-4">
+
+  <!-- Dynamic Plan Output -->
+  <div id="planOutput" class="mt-3" style="display:none;">
+    <div id="planCard" class="card p-3">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+
+  <div class="small-muted mt-4">Note: This guide is educational. Consult your obstetrician/dietitian for personalized medical advice and supplement dosing, especially in cases of medical conditions like gestational diabetes, hypertension, or previous pregnancy complications.</div>
+</div>
+
+<!-- Client-side JS: generates the 9 plans and adjusts portions -->
+<script>
+/* Utility: round */
+function r(x, d=1){ return Math.round(x * Math.pow(10,d))/Math.pow(10,d); }
+
+/* Portion multipliers by BMI category */
+const portionMultiplier = {
+  "Underweight": 1.20,   // 20% larger portions
+  "Normal": 1.00,
+  "Overweight": 0.90,
+  "Obese": 0.85
+};
+
+/* baseline calories by BMI category (non-pregnant baseline adult female approx) */
+const baselineByCategory = {
+  "Underweight": 2100,
+  "Normal": 2000,
+  "Overweight": 1800,
+  "Obese": 1600
+};
+
+/* Macro suggestion (protein grams) per BMI category */
+const proteinByCategory = {
+  "Underweight": 90,
+  "Normal": 75,
+  "Overweight": 65,
+  "Obese": 65
+};
+
+/* Pre-written meal templates per diet and trimester. We'll scale portions by multiplier when rendering. */
+/* Each entry contains a list of meals where each meal is {name, items: [{desc, approx_g_or_serving}] } */
+const templates = {
+  vegetarian: {
+    trimester1: [
+      {name:"Breakfast", items:["Vegetable oats porridge (1 bowl)", "1 medium fruit (banana/orange)", "10-12 almonds / mixed seeds (approx 20g)"]},
+      {name:"Mid-morning", items:["Yogurt (150g) or smoothie (200ml milk + fruit)", "1 small multigrain biscuit optional"]},
+      {name:"Lunch", items:["2 whole wheat chapatis", "1 bowl dal (200g)", "Mixed veg curry (150-200g)", "Salad (50-100g)"]},
+      {name:"Evening", items:["Sprouts chaat (100g) or roasted makhana (30g)", "Herbal tea"]},
+      {name:"Dinner", items:["Palak dal/chana masala (200g)", "1-2 chapatis", "Vegetable soup (200ml)"]},
+      {name:"Before bed", items:["Warm milk (200ml)"]},
+    ],
+    trimester2: [
+      {name:"Breakfast", items:["Paneer/tofu stuffed paratha (1) + curd (100g)", "1 fruit"]},
+      {name:"Mid-morning", items:["Handful almonds (6) + walnuts (2)"]},
+      {name:"Lunch", items:["2 chapatis + 1/2 cup brown rice", "Mixed dal (200g)", "Veg sabzi (150g)", "Raita (100g)"]},
+      {name:"Evening", items:["Hummus (3 tbsp) + veg sticks OR peanut chaat (30g)"]},
+      {name:"Dinner", items:["Mixed lentil khichdi (1.5 cups) + ghee (1 tsp)", "Paneer sabzi (100g)"]},
+      {name:"Before bed", items:["Milk (200ml)"]},
+    ],
+    trimester3: [
+      {name:"Breakfast", items:["Oats with milk + chia (1 bowl)", "Fruit", "Handful nuts (20g)"]},
+      {name:"Mid-morning", items:["Smoothie with milk/soy + flaxseed (250ml)"]},
+      {name:"Lunch", items:["2 chapatis + moong dal (200g)", "Veg + paneer (150g)", "Salad"]},
+      {name:"Evening", items:["Dates (2-3) + buttermilk (200ml)"]},
+      {name:"Dinner", items:["Light khichdi (1-1.5 cups) + curd", "Steamed veg"]},
+      {name:"Before bed", items:["Warm milk + nuts (small handful)"]},
+    ]
+  },
+
+  nonveg: {
+    trimester1: [
+      {name:"Breakfast", items:["Boiled eggs (1-2) or omelette", "Whole wheat toast (1)", "1 fruit"]},
+      {name:"Mid-morning", items:["Yogurt (150g) or fruit smoothie (200ml)"]},
+      {name:"Lunch", items:["Grilled chicken (80-100g) + 1-2 chapatis + salad"]},
+      {name:"Evening", items:["Handful nuts / coconut water"]},
+      {name:"Dinner", items:["Baked/grilled fish (100g) + steamed vegetables + small rice portion"]},
+      {name:"Before bed", items:["Milk (200ml)"]},
+    ],
+    trimester2: [
+      {name:"Breakfast", items:["Eggs (2) + whole grain toast", "Milk (200ml)"]},
+      {name:"Mid-morning", items:["Fruit + nuts"]},
+      {name:"Lunch", items:["Chicken curry (100-120g) + brown rice (1/2 cup) + dal"]},
+      {name:"Evening", items:["Chicken sandwich small or boiled egg + spinach"]},
+      {name:"Dinner", items:["Grilled salmon (100g) twice/week + vegetables", "Lentil side"]},
+      {name:"Before bed", items:["Milk (200ml)"]},
+    ],
+    trimester3: [
+      {name:"Breakfast", items:["Egg bhurji (2 eggs) + roti", "Fruit"]},
+      {name:"Mid-morning", items:["Protein smoothie (milk + banana + nut butter)"]},
+      {name:"Lunch", items:["Chicken stew (100g) + chapati + salad"]},
+      {name:"Evening", items:["Boiled egg + cucumber or small fish piece"]},
+      {name:"Dinner", items:["Light khichdi with shredded chicken or dal + vegetables"]},
+      {name:"Before bed", items:["Warm milk"]},
+    ]
+  },
+
+  vegan: {
+    trimester1: [
+      {name:"Breakfast", items:["Oats with fortified plant milk + chia seeds", "1 fruit"]},
+      {name:"Mid-morning", items:["Hummus + veggie sticks or nut butter on toast"]},
+      {name:"Lunch", items:["Tofu/tempeh stir-fry (120g) + brown rice + salad"]},
+      {name:"Evening", items:["Roasted chickpeas (40g) or makhana"]},
+      {name:"Dinner", items:["Lentil soup + quinoa + steamed vegetables"]},
+      {name:"Before bed", items:["Warm soy milk (200ml)"]},
+    ],
+    trimester2: [
+      {name:"Breakfast", items:["Smoothie bowl: soy milk + spinach + oats + flaxseed + banana"]},
+      {name:"Mid-morning", items:["Nuts & seeds mix (30g)"]},
+      {name:"Lunch", items:["Quinoa + beans + tofu (120g) + avocado salad"]},
+      {name:"Evening", items:["Sprouted moong chaat or roasted soy nuts"]},
+      {name:"Dinner", items:["Chickpea curry + brown rice + mixed veg"]},
+      {name:"Before bed", items:["Fortified plant milk"]},
+    ],
+    trimester3: [
+      {name:"Breakfast", items:["Tofu scramble + whole grain toast + fruit"]},
+      {name:"Mid-morning", items:["Protein smoothie with pea protein / soy milk"]},
+      {name:"Lunch", items:["Lentil stew + millet/quinoa + salad with tahini dressing"]},
+      {name:"Evening", items:["Dates + almond butter"]},
+      {name:"Dinner", items:["Mixed dal + vegetable curry + millet roti"]},
+      {name:"Before bed", items:["Fortified plant milk + nuts"]},
+    ]
+  }
+};
+
+/* Render a single meal list to HTML with portion multiplier */
+function renderMealList(meals, multiplier){
+  let html = '<div class="mb-3">';
+  meals.forEach(m=>{
+    html += `<h6 style="margin-bottom:6px">${m.name}</h6><ul>`;
+    m.items.forEach(it=>{
+      // show a small adjusted note (we simply append something about portion)
+      html += `<li>${it} <small class="small-muted"> (portion × ${multiplier})</small></li>`;
+    });
+    html += '</ul>';
+  });
+  html += '</div>';
+  return html;
+}
+
+/* Build the full plan card */
+function buildPlan(diet, category, cal2, cal3, multiplier, proteinGoal){
+  const dietKey = diet.toLowerCase();
+  const t1 = templates[dietKey].trimester1;
+  const t2 = templates[dietKey].trimester2;
+  const t3 = templates[dietKey].trimester3;
+
+  let html = `<h4 class="highlight">${diet.charAt(0).toUpperCase() + diet.slice(1)} plan — <small>${category}</small></h4>`;
+  html += `<p class="small-muted">Portion multiplier: <strong>${multiplier}</strong> — Protein goal: <strong>${proteinGoal} g/day</strong></p>`;
+  html += `<hr>`;
+  html += `<h5>1st Trimester (0–12 weeks) — Calories: baseline</h5>`;
+  html += renderMealList(t1, multiplier);
+  html += `<h5>2nd Trimester (13–27 weeks) — Calories: approx ${cal2} kcal/day</h5>`;
+  html += renderMealList(t2, multiplier);
+  html += `<h5>3rd Trimester (28–40 weeks) — Calories: approx ${cal3} kcal/day</h5>`;
+  html += renderMealList(t3, multiplier);
+
+  html += `<hr><h6>Quick tips for ${category.toLowerCase()} pregnant women</h6><ul>`;
+  if (category === "Underweight"){
+    html += "<li>Eat energy-dense, nutrient-rich snacks (nuts, nut butters, smoothies with milk/plant milk and seeds).</li>";
+    html += "<li>Increase protein portions and include healthy fats (ghee, avocado, nuts).</li>";
+  } else if (category === "Normal") {
+    html += "<li>Follow balanced plates, avoid empty calories, keep regular small meals to maintain energy.</li>";
+  } else {
+    html += "<li>Focus on protein and fiber, reduce refined carbs and sugary snacks, control portion sizes.</li>";
+  }
+  html += "<li>Hydrate 8–10 glasses daily and include at least 30 minutes of gentle activity (walking/yoga) as approved by your doctor.</li>";
+  html += "</ul>";
+
+  return html;
+}
+
+/* copy and print helpers */
+function copyPlan(){
+  const txt = document.getElementById('planCard').innerText;
+  navigator.clipboard.writeText(txt).then(()=> alert('Plan copied to clipboard.'));
+}
+function printPlan(){
+  const w = window.open('', '_blank');
+  w.document.write('<html><head><title>Pregnancy Plan</title>');
+  w.document.write('<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">');
+  w.document.write('</head><body>');
+  w.document.write(document.getElementById('planCard').innerHTML);
+  w.document.write('</body></html>');
+  w.document.close();
+  w.print();
+}
+
+/* Main button handler */
+document.getElementById('calcBtn').addEventListener('click', function(e){
+  e.preventDefault();
+  const h = parseFloat(document.getElementById('height').value);
+  const w = parseFloat(document.getElementById('weight').value);
+  const pref = document.getElementById('dietPref').value;
+
+  if (!h || !w || h<=0 || w<=0){
+    alert('Please enter valid height and weight.');
+    return;
+  }
+
+  const heightM = h / 100;
+  const bmi = w / (heightM * heightM);
+  const bmiRounded = r(bmi,1);
+  let category = '';
+  if (bmi < 18.5) category = 'Underweight';
+  else if (bmi < 25) category = 'Normal';
+  else if (bmi < 30) category = 'Overweight';
+  else category = 'Obese';
+
+  // baseline, cal2, cal3 & protein
+  const baseline = baselineByCategory[category] || 2000;
+  const mult = portionMultiplier[category] || 1.0;
+  const protein = proteinByCategory[category] || 75;
+  const cal2 = baseline + 340;
+  const cal3 = baseline + 450;
+
+  // update UI summary
+  document.getElementById('bmiVal').textContent = bmiRounded;
+  document.getElementById('bmiCat').textContent = category;
+  document.getElementById('baselineCal').textContent = baseline + ' kcal';
+  document.getElementById('cal2').textContent = cal2 + ' kcal';
+  document.getElementById('cal3').textContent = cal3 + ' kcal';
+  document.getElementById('protVal').textContent = protein + ' g';
+
+  // show summary & plan output
+  document.getElementById('personalResult').style.display = 'block';
+  document.getElementById('planOutput').style.display = 'block';
+
+  // build plan content
+  const planHTML = buildPlan(pref, category, cal2, cal3, mult, protein);
+  document.getElementById('planCard').innerHTML = planHTML;
+
+  // scroll to plan
+  document.getElementById('planOutput').scrollIntoView({behavior:'smooth'});
+});
+</script>
+{% endblock %}

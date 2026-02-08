@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+  <div class="row align-items-center">
+    <div class="col-md-7">
+      <div class="card card-custom p-4">
+        <h1 class="display-6 highlight">Pregnancy Health Companion</h1>
+        <p class="lead">A simple tool to help expectant mothers and caretakers monitor maternal health — nutrition tips, gentle exercises, tracking tools, and a risk predictor to flag concerning signs.</p>
+        <p><a class="btn btn-primary-custom btn-lg" href="{{ url_for('ml_predictor') }}">Try Risk Predictor</a></p>
+      </div>
+    </div>
+    <div class="col-md-5">
+      <div class="card p-3 text-center card-custom">
+        <img src="https://images.unsplash.com/photo-1547042377-2f7f7a6c4d0a?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=a" alt="mother" class="img-fluid rounded" style="max-height:240px; object-fit:cover;">
+        <small class="d-block mt-3 small-muted">Gentle care & reliable guidance</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-card">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card card-custom p-3">
+        <h5>Nutrition</h5>
+        <p class="small-muted">Balanced dietary plans for pregnancy stages.</p>
+        <a href="{{ url_for('nutrition') }}" class="btn btn-outline-custom btn-sm">View</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card card-custom p-3">
+        <h5>Light Exercises</h5>
+        <p class="small-muted">Safe exercises to stay active and reduce discomfort.</p>
+        <a href="{{ url_for('exercise') }}" class="btn btn-outline-custom btn-sm">View</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card card-custom p-3">
+        <h5>Tracker</h5>
+        <p class="small-muted">Track vitals and appointments.</p>
+        <a href="{{ url_for('tracker') }}" class="btn btn-outline-custom btn-sm">Start</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

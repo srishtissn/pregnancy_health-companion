@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card card-custom p-4">
+  <h3 class="highlight">Pregnancy Risk Predictor</h3>
+  <p class="small-muted">Enter measured values below (fields match your CSV headers). All fields are required.</p>
+
+  <form method="post" class="row g-2">
+    <div class="col-md-2">
+      <label class="form-label small-muted">Age</label>
+      <input required name="Age" type="number" step="1" min="10" max="60" placeholder="Age (years)" class="form-control" value="{{ form.Age if form and form.Age }}">
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small-muted">Systolic BP</label>
+      <input required name="SystolicBP" type="number" step="1" placeholder="SystolicBP" class="form-control" value="{{ form.SystolicBP if form and form.SystolicBP }}">
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small-muted">Diastolic BP</label>
+      <input required name="DiastolicBP" type="number" step="1" placeholder="DiastolicBP" class="form-control" value="{{ form.DiastolicBP if form and form.DiastolicBP }}">
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small-muted">BS</label>
+      <input required name="BS" type="number" step="0.1" placeholder="Blood Sugar (BS)" class="form-control" value="{{ form.BS if form and form.BS }}">
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small-muted">Body Temp</label>
+      <input required name="BodyTemp" type="number" step="0.1" placeholder="BodyTemp" class="form-control" value="{{ form.BodyTemp if form and form.BodyTemp }}">
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small-muted">Heart Rate</label>
+      <input required name="HeartRate" type="number" step="1" placeholder="HeartRate" class="form-control" value="{{ form.HeartRate if form and form.HeartRate }}">
+    </div>
+
+    <div class="col-12">
+      <button class="btn btn-primary-custom mt-3">Predict Risk</button>
+      <a class="btn btn-outline-custom mt-3" href="{{ url_for('index') }}">Back Home</a>
+    </div>
+  </form>
+
+  {% if result %}
+  <div class="mt-4">
+    <h5>Result</h5>
+
+    {# Choose badge color by class: 0=Low,1=Medium,2=High #}
+    {% set badge_color = "#d1ffd8" if result.risk_class==0 else ("#fff0d6" if result.risk_class==1 else "#ffd6e1") %}
+    <div class="p-3 card-custom">
+      <p>
+        <strong>Status:</strong>
+        <span class="badge" style="background: {{ badge_color }}; color: var(--accent-purple); font-weight:700; padding:8px 12px;">
+          {{ result.risk_label }}
+        </span>
+      </p>
+
+      <p><strong>Model confidence (predicted class):</strong> {{ result.risk_probability }}</p>
+
+      {# If the backend returned full class probabilities, show them in a small table #}
+      {% if result.probs %}
+      <div class="mt-3">
+        <h6>Class probabilities</h6>
+        <table class="table table-sm">
+          <thead><tr><th>Class</th><th>Label</th><th>Probability</th></tr></thead>
+          <tbody>
+            {% set labels = ['Low Risk','Medium Risk','High Risk'] %}
+            {% for cls in range(labels|length) %}
+            <tr {% if cls == result.risk_class %}class="table-active"{% endif %}>
+              <td>{{ cls }}</td>
+              <td>{{ labels[cls] }}</td>
+              <td>
+                {# guard against missing/probs length mismatches #}
+                {% if result.probs|length > cls %}
+                  {{ '%.3f'|format(result.probs[cls]) }}
+                {% else %}
+                  N/A
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      <p class="small-muted">Note: This is a supportive tool — for any concerning signs or clinical decisions please consult a healthcare professional immediately.</p>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if not pm %}
+    
+  {% endif %}
+</div>
+{% endblock %}

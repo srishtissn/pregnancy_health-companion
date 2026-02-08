@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card card-custom p-4">
+  <h3 class="highlight">Safe Exercises — Trimester-wise (with video)</h3>
+  <p class="small-muted">Always check with your healthcare provider before starting any exercise. Use the video section below to attach a short video for each trimester — paste any YouTube link and press Save.</p>
+
+  <!-- Trimester navigation -->
+  <div class="mb-3">
+    <button class="btn btn-outline-custom me-2" onclick="showTab('t1')">1st Trimester</button>
+    <button class="btn btn-outline-custom me-2" onclick="showTab('t2')">2nd Trimester</button>
+    <button class="btn btn-outline-custom me-2" onclick="showTab('t3')">3rd Trimester</button>
+  </div>
+
+  <!-- 1st trimester -->
+  <div id="t1" class="trimester-tab">
+    <h4 class="highlight">1st Trimester (0–12 weeks)</h4>
+    <p class="small-muted">Focus: gentle mobility, reduce nausea, maintain circulation. Avoid deep twists, intense abdominal work, and breath-holding.</p>
+
+    <ul>
+      <li><strong>Warm-up (3–5 min):</strong> Gentle marching in place, neck and shoulder rolls, ankle circles.</li>
+      <li><strong>Cardio (8–10 min):</strong> Brisk walking, light step-ups — keep heart rate comfortable.</li>
+      <li><strong>Strength & mobility (8–10 min):</strong> Wall push-ups (2–3 sets of 8–12), glute bridges (2 sets of 12), seated rows with resistance band (2 sets of 10).</li>
+      <li><strong>Core & pelvic floor:</strong> Gentle pelvic tilts, deep breathing, Kegels (avoid intense crunches).</li>
+      <li><strong>Cool down (3–5 min):</strong> Gentle stretching & diaphragmatic breathing.</li>
+    </ul>
+
+    <div class="row g-3 align-items-center mt-3">
+      <div class="col-md-8">
+        <label class="form-label small-muted">Paste YouTube link for 1st trimester video</label>
+        <input id="videoUrlT1" class="form-control" placeholder="e.g., https://www.youtube.com/watch?v=VIDEO_ID">
+      </div>
+      <div class="col-md-4">
+        <div class="d-grid gap-2">
+          <button class="btn btn-primary-custom" onclick="saveVideo('t1')">Save Video</button>
+          <button class="btn btn-outline-custom" onclick="clearVideo('t1')">Clear Video</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3 video-wrapper" id="videoWrapT1" style="display:none;">
+      <h6>Exercise video (1st trimester)</h6>
+      <div class="ratio ratio-16x9">
+        <iframe id="iframeT1" src="" title="1st trimester exercise video" allowfullscreen></iframe>
+      </div>
+      <p class="small-muted mt-2">Tip: keep video length under 20 minutes for short guided sessions.</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- 2nd trimester -->
+  <div id="t2" class="trimester-tab" style="display:none;">
+    <h4 class="highlight">2nd Trimester (13–27 weeks)</h4>
+    <p class="small-muted">Focus: posture, gentle strength, pelvic floor, balance work. Avoid supine exercises for long durations.</p>
+
+    <ul>
+      <li><strong>Warm-up (5 min):</strong> Marching, arm circles, hip openers.</li>
+      <li><strong>Cardio (10–15 min):</strong> Brisk walking, stationary cycling at light intensity.</li>
+      <li><strong>Strength (12–15 min):</strong> Squats to chair (3 sets of 10), side-lying leg lifts, seated rows/band pulls, standing calf raises.</li>
+      <li><strong>Balance & mobility:</strong> Standing single-leg balance support (hold for 10–15 sec), hip mobility.</li>
+      <li><strong>Cool down & pelvic floor:</strong> Kegels, deep slow stretches.</li>
+    </ul>
+
+    <div class="row g-3 align-items-center mt-3">
+      <div class="col-md-8">
+        <label class="form-label small-muted">Paste YouTube link for 2nd trimester video</label>
+        <input id="videoUrlT2" class="form-control" placeholder="e.g., https://www.youtube.com/watch?v=VIDEO_ID">
+      </div>
+      <div class="col-md-4">
+        <div class="d-grid gap-2">
+          <button class="btn btn-primary-custom" onclick="saveVideo('t2')">Save Video</button>
+          <button class="btn btn-outline-custom" onclick="clearVideo('t2')">Clear Video</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3 video-wrapper" id="videoWrapT2" style="display:none;">
+      <h6>Exercise video (2nd trimester)</h6>
+      <div class="ratio ratio-16x9">
+        <iframe id="iframeT2" src="" title="2nd trimester exercise video" allowfullscreen></iframe>
+      </div>
+      <p class="small-muted mt-2">Tip: choose videos that demonstrate safe modifications for pregnancy.</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- 3rd trimester -->
+  <div id="t3" class="trimester-tab" style="display:none;">
+    <h4 class="highlight">3rd Trimester (28–40 weeks)</h4>
+    <p class="small-muted">Focus: mobility, pelvic opening, gentle cardio & breathing to prepare for labor. Avoid heavy weights and high-impact movements.</p>
+
+    <ul>
+      <li><strong>Warm-up (5 min):</strong> Gentle walking, shoulder rolls, pelvic tilts.</li>
+      <li><strong>Mobility & strength (10–12 min):</strong> Side-lying leg work, seated band rows, gentle wall squats, supported lunges as comfortable.</li>
+      <li><strong>Pelvic & breathing:</strong> Deep diaphragmatic breathing, Cat-Cow, child's pose with knees wide (release gently), perineal massage guidance (if advised by provider).</li>
+      <li><strong>Cool down:</strong> Relaxation and visualization, slow stretching.</li>
+    </ul>
+
+    <div class="row g-3 align-items-center mt-3">
+      <div class="col-md-8">
+        <label class="form-label small-muted">Paste YouTube link for 3rd trimester video</label>
+        <input id="videoUrlT3" class="form-control" placeholder="e.g., https://www.youtube.com/watch?v=VIDEO_ID">
+      </div>
+      <div class="col-md-4">
+        <div class="d-grid gap-2">
+          <button class="btn btn-primary-custom" onclick="saveVideo('t3')">Save Video</button>
+          <button class="btn btn-outline-custom" onclick="clearVideo('t3')">Clear Video</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3 video-wrapper" id="videoWrapT3" style="display:none;">
+      <h6>Exercise video (3rd trimester)</h6>
+      <div class="ratio ratio-16x9">
+        <iframe id="iframeT3" src="" title="3rd trimester exercise video" allowfullscreen></iframe>
+      </div>
+      <p class="small-muted mt-2">Tip: choose short guided mobility and breathing sessions (10–20 minutes).</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Safety & resources -->
+  <div class="card p-3">
+    <h6 class="highlight">Safety checklist before exercise</h6>
+    <ul>
+      <li>Ask your provider if you have any high-risk conditions (pre-eclampsia, bleeding, placenta previa, etc.).</li>
+      <li>Stop if you experience vaginal bleeding, dizziness, chest pain, regular painful contractions, or sudden fluid leakage.</li>
+      <li>Wear supportive footwear and a supportive bra; stay hydrated and avoid overheating.</li>
+    </ul>
+
+    <h6 class="mt-2">Helpful resources</h6>
+    <ul>
+      <li>Short prenatal yoga sessions (10–20 min) focusing on breath & relaxation.</li>
+      <li>Pillow support & modifications for balance in late pregnancy.</li>
+      <li>Pelvic floor exercises: do small sets (10–15 Kegels) 2–3 times daily.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+/* Utilities: convert a YouTube watch URL to embed URL.
+   Accepts forms:
+   - https://www.youtube.com/watch?v=VIDEO_ID
+   - https://youtu.be/VIDEO_ID
+   - https://www.youtube.com/embed/VIDEO_ID
+*/
+function toEmbedUrl(url){
+  if(!url) return '';
+  url = url.trim();
+  try{
+    // If already embed
+    if(url.includes('/embed/')) return url;
+    // youtu.be short link
+    const short = url.match(/youtu\.be\/([^\?\&\s]+)/);
+    if(short && short[1]) return 'https://www.youtube.com/embed/' + short[1];
+    // watch?v=
+    const watch = url.match(/[?&]v=([^&\s]+)/);
+    if(watch && watch[1]) return 'https://www.youtube.com/embed/' + watch[1];
+    // fallback: try last path segment
+    const parts = url.split('/');
+    const last = parts[parts.length-1].split('?')[0];
+    if(last) return 'https://www.youtube.com/embed/' + last;
+  } catch(e){}
+  return '';
+}
+
+/* Save video link to localStorage (key per trimester) and update iframe */
+function saveVideo(trimester){
+  const input = document.getElementById('videoUrl' + trimester.toUpperCase());
+  const url = input.value.trim();
+  const embed = toEmbedUrl(url);
+  if(!embed){
+    alert('Please paste a valid YouTube link.');
+    return;
+  }
+  localStorage.setItem('preg_video_' + trimester, embed);
+  setIframe(trimester, embed);
+  alert('Video saved for ' + trimester + '.');
+}
+
+/* Clear saved video */
+function clearVideo(trimester){
+  localStorage.removeItem('preg_video_' + trimester);
+  setIframe(trimester, '');
+  const input = document.getElementById('videoUrl' + trimester.toUpperCase());
+  if(input) input.value = '';
+  alert('Video cleared for ' + trimester + '.');
+}
+
+/* Set iframe src and show/hide wrapper */
+function setIframe(trimester, embedUrl){
+  const wrap = document.getElementById('videoWrap' + trimester.toUpperCase());
+  const iframe = document.getElementById('iframe' + trimester.toUpperCase());
+  if(!iframe || !wrap) return;
+  if(embedUrl){
+    iframe.src = embedUrl;
+    wrap.style.display = 'block';
+  } else {
+    iframe.src = '';
+    wrap.style.display = 'none';
+  }
+}
+
+/* Load saved links on page load */
+function loadSavedVideos(){
+  ['t1','t2','t3'].forEach(t=>{
+    const embed = localStorage.getItem('preg_video_' + t);
+    if(embed){
+      // set input value to a watch url equivalent for clarity
+      const input = document.getElementById('videoUrl' + t.toUpperCase());
+      if(input){
+        // store as embed but show watch version
+        const vid = embed.split('/embed/')[1] || '';
+        input.value = 'https://www.youtube.com/watch?v=' + vid;
+      }
+      setIframe(t, embed);
+    }
+  });
+}
+
+/* Simple tab switching */
+function showTab(id){
+  document.querySelectorAll('.trimester-tab').forEach(el => el.style.display = 'none');
+  const el = document.getElementById(id);
+  if(el) el.style.display = 'block';
+  // scroll into view smoothly
+  el.scrollIntoView({behavior:'smooth'});
+}
+
+/* initialize */
+document.addEventListener('DOMContentLoaded', function(){
+  loadSavedVideos();
+  // default to 1st trimester
+  showTab('t1');
+});
+</script>
+{% endblock %}
