@@ -3,7 +3,7 @@
 import google.generativeai as genai
 
 # Configure with your Gemini API key
-genai.configure(api_key="AIzaSyBanECnEk_hshxqIYHGO4K_wdD1OY-J3jw")
+genai.configure(api_key="")
 
 # Load Gemini model
 model = genai.GenerativeModel("gemini-flash-latest")
@@ -17,3 +17,4 @@ def chatbot_response(message):
         return response.text
     except Exception as e:
         return f"Error: {str(e)}"
+
